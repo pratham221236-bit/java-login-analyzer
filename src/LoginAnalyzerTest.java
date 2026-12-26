@@ -35,10 +35,11 @@ public class LoginAnalyzerTest {
     public boolean testCountFailures(){
         LoginAnalyzer analyzer = new LoginAnalyzer();
 
-        try (Scanner scanner = new Scanner("alex FAILED\nalex SUCCESS")) {
+        try (Scanner scanner = new Scanner("alex FAILED\nalex SUCCESS\nprat FAILED\nprat SUCCESS\nprat FAILED")) {
             var counts = analyzer.countFailures(scanner);
             int alexFailures = counts.getOrDefault("alex", 0);
-            return (alexFailures == 1);
+            int pratFailures = counts.getOrDefault("prat", 0);
+            return (alexFailures == 1 && pratFailures == 2);
         }
     }
 }
