@@ -1,9 +1,17 @@
+import java.util.Scanner;
+
 public class LoginAnalyzerTest {
     public static void main(String[] args) {
         LoginAnalyzerTest test = new LoginAnalyzerTest();
 
-        boolean passed = test.testShouldWarn();
-        System.out.println("Warning rule test passed: " + passed);
+        boolean shouldWarnPass = test.testShouldWarn();
+        System.out.println("Warning rule test passed: " + shouldWarnPass);
+
+        boolean countFailurePass = test.testCountFailures();
+        System.out.println("Counting test passed: " + countFailurePass);
+
+        boolean passed = countFailurePass && shouldWarnPass;
+
 
         if (!passed) {
             System.exit(1);
@@ -22,6 +30,15 @@ public class LoginAnalyzerTest {
         return (analyzer.shouldWarn(2) == false && analyzer.shouldWarn(3) == true
                 && analyzer.shouldWarn(4) == true);
 
+    }
 
+    public boolean testCountFailures(){
+        LoginAnalyzer analyzer = new LoginAnalyzer();
+
+        try (Scanner scanner = new Scanner("alex FAILED\nalex SUCCESS")) {
+            var counts = analyzer.countFailures(scanner);
+            int alexFailures = counts.getOrDefault("alex", 0);
+            return (alexFailures == 1);
+        }
     }
 }

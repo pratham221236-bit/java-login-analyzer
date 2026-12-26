@@ -14,24 +14,7 @@ public static void main(String[] args) throws IOException {
     HashMap<String , Integer> users = new HashMap<>();
 
     try(Scanner read = new Scanner(file)) {
-        while(read.hasNextLine()) {
-            String line = read.nextLine();
-            String[] parts = line.trim().split("\\s+");
-
-
-            if (parts.length == 2 && !parts[1].equals("")) {
-                String username = parts[0];
-                String attempt = parts[1];
-                int count = users.getOrDefault(username, 0);
-                if (parts[1].toLowerCase().equals("failed")) {
-                    users.put(username, count + 1);
-                }
-            }
-
-
-
-
-        }
+        users = la.countFailures(read);
 
         for(var user : users.entrySet()) {
             if (la.shouldWarn(user.getValue())) {
