@@ -1,4 +1,7 @@
 import java.util.Scanner;
+import java.util.ArrayList;
+import java.time.Duration;
+import java.time.LocalDateTime;
 
 public class LoginAnalyzerTest {
     public static void main(String[] args) {
@@ -10,17 +13,18 @@ public class LoginAnalyzerTest {
         boolean countFailurePass = test.testCountFailures();
         System.out.println("Counting test passed: " + countFailurePass);
 
-        boolean passed = countFailurePass && shouldWarnPass;
+        boolean fiveMinuteTest = test.fiveMinsTest();
+        System.out.println("Five minute test passed: " + fiveMinuteTest);
 
+        boolean passed = countFailurePass && shouldWarnPass && fiveMinuteTest;
 
         if (!passed) {
             System.exit(1);
         }
-
     }
+
     public boolean testShouldWarn(){
         LoginAnalyzer analyzer = new LoginAnalyzer();
-
 
         System.out.println("Test for 2 failures passed: " + (analyzer.shouldWarn(2) == false));
         System.out.println("Test for 3 failures passed: " + (analyzer.shouldWarn(3) == true));
@@ -41,5 +45,19 @@ public class LoginAnalyzerTest {
             int pratFailures = counts.getOrDefault("prat", 0);
             return (alexFailures == 1 && pratFailures == 2);
         }
+    }
+
+    public boolean fiveMinsTest(){
+        LoginAnalyzer analyzer = new LoginAnalyzer();
+        ArrayList<LocalDateTime> times = new ArrayList<>();
+        times.add(LocalDateTime.parse("2026-12-26T09:00:00")); times.add(LocalDateTime.parse("2026-12-26T09:04:00"));
+        boolean warningAt904 = analyzer.shouldWarnWithinFiveMins(times);
+        times.add(LocalDateTime.parse("2026-12-26T09:07:00"));
+        boolean warningAt907 = analyzer.shouldWarnWithinFiveMins(times);
+        times.add(LocalDateTime.parse("2026-12-26T09:08:00"));
+        boolean warningAt908 = analyzer.shouldWarnWithinFiveMins(times);
+        return (warningAt904==false) && (warningAt907==false) && (warningAt908==true);
+
+
     }
 }
