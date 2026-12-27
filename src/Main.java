@@ -47,6 +47,11 @@ static void readTimestamp() throws FileNotFoundException{
             }
 
             String[] parts = line.trim().split("\\s+");
+
+            if (parts.length != 3) {
+                continue;
+            }
+
             String text = parts[0];
             LocalDateTime time = LocalDateTime.parse(text);
             String username = parts[1];
