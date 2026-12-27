@@ -36,21 +36,36 @@ public static void main(String[] args) throws IOException {
 static void readTimestamp() throws FileNotFoundException{
     try (Scanner read = new Scanner(new File("timed-logins.txt"))) {
         HashMap<String , LocalDateTime> lastFailure = new HashMap<>();
+        HashMap<String , ArrayList<LocalDateTime>> failureTimes = new HashMap<>();
+
         while(read.hasNextLine()) {
+
             String line = read.nextLine();
+
+            if (line.isBlank()) {
+                continue;
+            }
+
             String[] parts = line.trim().split("\\s+");
             String text = parts[0];
             LocalDateTime time = LocalDateTime.parse(text);
             String username = parts[1];
             String result = parts[2];
+
             if (result.toUpperCase().equals("FAILED")) {
                 LocalDateTime previous = lastFailure.get(username);
                 lastFailure.put(username, time);
+                failureTimes.putIfAbsent(username, new ArrayList<>());
+                failureTimes.get(username).add(time);
+                System.out.println(username + " failures: "+ failureTimes.get(username));
+
                 if (previous != null) {
                     Duration gap = Duration.between(previous , time);
+                    boolean withinFiveMinutes = gap.compareTo(Duration.ofMinutes(5))<=0;
+                    System.out.println(username +" failures Within 5 minutes: " + withinFiveMinutes);
                     System.out.println(username + ": " + gap.toMinutes() + " minutes since last failure");
                 }
-                System.out.println(time +" "+ username +" "+ result);
+
             }
 
         }
