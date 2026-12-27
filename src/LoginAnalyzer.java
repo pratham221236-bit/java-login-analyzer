@@ -1,3 +1,6 @@
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -28,6 +31,21 @@ public class LoginAnalyzer {
         }
         return users;
 
+    }
+
+    public boolean shouldWarnWithinFiveMins(ArrayList<LocalDateTime> times){
+        if (times.size()<3){
+            return false;
+        }
+
+        LocalDateTime oldest = times.get(times.size()-3);
+        LocalDateTime newest = times.get(times.size()-1);
+        Duration span = Duration.between(oldest, newest);
+
+        if (span.compareTo(Duration.ofMinutes(5))<=0){
+            return true;
+        }
+        return false;
     }
 
 
