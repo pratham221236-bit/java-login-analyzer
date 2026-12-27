@@ -59,6 +59,16 @@ static void readTimestamp() throws FileNotFoundException{
                 failureTimes.get(username).add(time);
                 System.out.println(username + " failures: "+ failureTimes.get(username));
 
+                var times = failureTimes.get(username);
+                if (times.size()>=3){
+                    LocalDateTime oldest = times.get(times.size()-3);
+                    Duration span = Duration.between(oldest, time);
+
+                    if (span.compareTo(Duration.ofMinutes(5))<=0){
+                        System.out.println("Warning "+ username + " had 3 attempts in 5 minutes!");
+                    }
+                }
+
                 if (previous != null) {
                     Duration gap = Duration.between(previous , time);
                     boolean withinFiveMinutes = gap.compareTo(Duration.ofMinutes(5))<=0;
